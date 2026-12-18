@@ -62,7 +62,7 @@ The debugger catches **failures**. Bug 3 — warm leads silently dropped — nev
 
 ## Setup
 
-See [`docs/SOP-attach-ai-debugger.md`](docs/SOP-attach-ai-debugger.md). You need: n8n (self-hosted or cloud) with the n8n API enabled, a free Groq API key, and a Google Sheet.
+See [`docs/SOP-attach-ai-debugger.md`](docs/SOP-attach-ai-debugger.md) and [`docs/google-service-account-setup.md`](docs/google-service-account-setup.md). You need: n8n (self-hosted or cloud) with the n8n API enabled, a free Groq API key, and a Google Sheet.
 n8n node versions differ between releases; check any node that shows a warning after import. No credentials are included in this repo.
 
 ## Work with me

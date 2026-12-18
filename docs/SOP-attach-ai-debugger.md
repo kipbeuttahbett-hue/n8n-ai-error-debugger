@@ -11,7 +11,7 @@
    | --- | --- |
    | `Groq - Bett` | console.groq.com → API Keys (free tier) |
    | `n8n API - Bett` | n8n → Settings → n8n API → Create API key. Base URL: `http://localhost:5679/api/v1` (or the client's n8n URL + `/api/v1`) |
-   | `Google Sheets - Bett` | Google OAuth in n8n |
+   | `Google Service Account - Bett` | Google Cloud service account JSON key (see below); share the sheet with the service account email as Editor |
 3. **Sheet ID:** `REPLACE_WITH_SHEET_ID` (already set to the demo sheet; change it for each client).
 4. **Sheet tab** `Incidents` with columns: `time, workflow_name, failed_node, error_message, cause, evidence, fix_steps, fix_type, confidence, severity, needs_human, execution_url`.
 5. **Clickable links:** set the environment variable `N8N_EDITOR_BASE_URL` (e.g. `http://localhost:5679`) so alerts include a working execution link.

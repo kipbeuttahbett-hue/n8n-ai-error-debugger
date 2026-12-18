@@ -14,7 +14,7 @@
         -40,
         -320
       ],
-      "id": "85204238-6858-4431-8692-995e60e82b4b"
+      "id": "2e757963-2b47-4ac7-bcdc-80e497a032e5"
     },
     {
       "parameters": {
@@ -29,7 +29,7 @@
         460,
         180
       ],
-      "id": "101d2f6b-a90a-4ba6-be0c-e14cbc56b92f"
+      "id": "682c3f60-e511-4ed2-b64d-ba50afbe4e9e"
     },
     {
       "parameters": {
@@ -45,33 +45,33 @@
         0,
         0
       ],
-      "id": "7ebdfa5d-2a89-4178-ba17-dbb9eb0097eb",
-      "webhookId": "06c38791-d05f-4c92-918a-d6af4303ea07"
+      "id": "dd783f9f-66ea-41d0-a9d7-0efae1baf620",
+      "webhookId": "530806a2-2bb0-4b9a-8b80-16d4fc129984"
     },
     {
       "parameters": {
         "assignments": {
           "assignments": [
             {
-              "id": "217e4ef6-bcf5-4eb5-830b-34a32d9a881d",
+              "id": "e646984e-41a1-45ef-83e2-fe190f7ba303",
               "name": "name",
               "value": "={{ ($json.body.name || '').trim() }}",
               "type": "string"
             },
             {
-              "id": "8263b4f8-9389-4b32-85a6-39293a62ef98",
+              "id": "e6d34ba2-9e74-45ad-bf45-52c20c6ecd31",
               "name": "email",
               "value": "={{ ($json.body.email || $json.body.e_mail || '').trim().toLowerCase() }}",
               "type": "string"
             },
             {
-              "id": "eeba5eff-8088-45d3-a3e2-ba91d8f4e77e",
+              "id": "690fefa2-515c-4f53-969a-1713e6197184",
               "name": "company",
               "value": "={{ ($json.body.company || '').trim() }}",
               "type": "string"
             },
             {
-              "id": "370353cb-c2c5-4393-bb12-f38c12e18e5f",
+              "id": "ebcee08f-efcd-4065-86e5-b705520ec7d6",
               "name": "budget",
               "value": "={{ Number($json.body.budget) || 0 }}",
               "type": "number"
@@ -87,7 +87,7 @@
         240,
         0
       ],
-      "id": "818d0fee-64ad-4a3b-97f8-78008d397f8f"
+      "id": "d7b4bf8c-a7a0-475c-b68f-d8bf753704de"
     },
     {
       "parameters": {
@@ -99,7 +99,7 @@
           },
           "conditions": [
             {
-              "id": "262c02e0-5671-4f29-8fb8-70d5c1558060",
+              "id": "94135761-b0e8-4927-a52c-2377d872f571",
               "leftValue": "={{ /^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test($json.email) }}",
               "rightValue": "",
               "operator": {
@@ -120,7 +120,7 @@
         480,
         0
       ],
-      "id": "63cf2ef2-8963-4ab4-b365-e05e4f5dbd1e"
+      "id": "2c434c92-6973-4d9a-878a-8ea8cf89ced7"
     },
     {
       "parameters": {
@@ -133,7 +133,7 @@
         720,
         200
       ],
-      "id": "fc45440f-1e8c-4185-a358-0a88d93e1f7d"
+      "id": "a41e12d5-984b-4922-82ff-3e7277c76249"
     },
     {
       "parameters": {
@@ -146,7 +146,7 @@
         720,
         0
       ],
-      "id": "a1841751-b3a5-40c1-9c53-dad9aba776ba"
+      "id": "046b1332-2648-4812-9b41-564d18d9e892"
     },
     {
       "parameters": {
@@ -171,7 +171,7 @@
         960,
         0
       ],
-      "id": "6e502dca-ec9d-4d21-918f-1fc700445e31",
+      "id": "22080e33-11b1-4e40-8134-1a467c42343d",
       "onError": "continueRegularOutput",
       "retryOnFail": true,
       "maxTries": 3,
@@ -187,7 +187,7 @@
           },
           "conditions": [
             {
-              "id": "3732f8e8-086e-41b7-9be1-05374ca0ee5a",
+              "id": "ed029925-f3f9-4314-8f64-d17e6bcfd2aa",
               "leftValue": "={{ $('Score lead').item.json.score }}",
               "rightValue": "hot",
               "operator": {
@@ -207,7 +207,7 @@
         1200,
         0
       ],
-      "id": "e8210d2d-7269-4d50-a244-d4784bae92f1"
+      "id": "460ce6bb-d722-4323-ab7e-bda828041dc1"
     },
     {
       "parameters": {
@@ -225,7 +225,7 @@
         1440,
         -100
       ],
-      "id": "8041a83d-c4b3-49c2-b94e-ecfb570be9b3"
+      "id": "31177e32-4887-46ae-adcc-5d3db4d4f624"
     },
     {
       "parameters": {
@@ -243,11 +243,12 @@
         1440,
         100
       ],
-      "id": "9a92825a-b2db-4edb-b6c8-db6a72d9daec"
+      "id": "f0e46e33-bfdd-4527-b58b-47ad8a99f8db"
     },
     {
       "parameters": {
         "operation": "append",
+        "authentication": "serviceAccount",
         "documentId": {
           "__rl": true,
           "mode": "id",
@@ -277,10 +278,10 @@
         1680,
         0
       ],
-      "id": "a4c19a31-b400-4451-b699-cc564b001d0a",
+      "id": "452ac134-df72-4309-9526-05b4f11cb75a",
       "credentials": {
-        "googleSheetsOAuth2Api": {
-          "name": "Google Sheets - Bett"
+        "googleApi": {
+          "name": "Google Service Account - Bett"
         }
       }
     }
