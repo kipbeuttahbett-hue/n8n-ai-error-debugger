@@ -13,7 +13,7 @@ n8n's default error emails say *what* failed ("Cannot read properties of undefin
 flowchart LR
     A[Any workflow fails] --> B[Error Trigger]
     B --> C[Collect error context]
-    C --> D[n8n API: get failed execution<br/>input data + node settings]
+    C --> D[n8n API: failed run data<br/>+ workflow nodes and settings]
     D --> E[Redact secrets,<br/>trim to 1,500 chars]
     E --> F[AI on Groq<br/>gpt-oss-120b]
     F --> G[Validate JSON<br/>fallback: needs human]
@@ -42,7 +42,7 @@ Out of the box, every diagnosis lands in a Google Sheet your team can filter and
 | File | What it is |
 | --- | --- |
 | `workflows/1 - Rescue demo - Lead intake - BROKEN.json` | Lead intake with 3 planted bugs: wrong field mapping, slow API with no retry, warm leads silently dropped |
-| `workflows/2 - AI debugger - Error Trigger.json` | The reusable debugger (10 nodes) |
+| `workflows/2 - AI debugger - Error Trigger.json` | The reusable debugger (9 working nodes) |
 | `workflows/3 - Rescue demo - Lead intake - FIXED.json` | Same intake rebuilt to standard: validation with clear errors, retries + fallback, every branch handled, run log |
 | `prompts/debugger-system-prompt.md` | The 6-layer prompt, layer notes and a 12-case test set |
 | `docs/SOP-attach-ai-debugger.md` | Attach the debugger to any workflow in 5 minutes; how to read and trust a diagnosis |

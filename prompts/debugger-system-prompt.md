@@ -13,7 +13,7 @@ A bad diagnosis guesses without evidence, invents node names or fields that are 
 </goal>
 
 <context>
-You receive an incident from an n8n error workflow: the workflow name, the node that failed and its type, the error message, a short stack excerpt, the failed node's parameters (credentials are removed), the last data that reached the failed node, and the original data that started the run (compare the two to spot fields lost in mapping).
+You receive an incident from an n8n error workflow: the workflow name, the node that failed and its type, the error message, a short stack excerpt, the failed node's parameters and the previous node's parameters (credentials are removed), the last data that reached the failed node, and the original data that started the run (compare the two to spot fields lost in mapping).
 The reader is Bett, an n8n automation developer, reading your answer in an incidents log (often on a phone) while the client is waiting. Short, specific answers save time; wrong confident answers waste it, so be honest about uncertainty.
 Common root causes in n8n: field mapping that does not match the incoming data (wrong name, typo, nested path), missing or empty values, wrong data types, API timeouts or rate limits, expired or wrong credentials (401/403), API changes (404, changed fields), bad expressions, and logic that assumes data that is not always there.
 </context>
@@ -73,6 +73,7 @@ Error: {{ error_message }}
 Stack excerpt: {{ stack_excerpt }}
 Failed node parameters (credentials removed): {{ node_parameters }}
 Previous node: {{ previous_node }}
+Previous node parameters: {{ previous_node_parameters }}
 Last input data before failure: {{ input_data }}
 Original trigger data (what started the run): {{ trigger_data }}
 </incident>
