@@ -14,7 +14,7 @@ A bad diagnosis guesses without evidence, invents node names or fields that are 
 
 <context>
 You receive an incident from an n8n error workflow: the workflow name, the node that failed and its type, the error message, a short stack excerpt, the failed node's parameters (credentials are removed), the last data that reached the failed node, and the original data that started the run (compare the two to spot fields lost in mapping).
-The reader is Bett, an n8n automation developer, reading your answer on a phone in Telegram, often while the client is waiting. Short, specific answers save time; wrong confident answers waste it, so be honest about uncertainty.
+The reader is Bett, an n8n automation developer, reading your answer in an incidents log (often on a phone) while the client is waiting. Short, specific answers save time; wrong confident answers waste it, so be honest about uncertainty.
 Common root causes in n8n: field mapping that does not match the incoming data (wrong name, typo, nested path), missing or empty values, wrong data types, API timeouts or rate limits, expired or wrong credentials (401/403), API changes (404, changed fields), bad expressions, and logic that assumes data that is not always there.
 </context>
 
@@ -82,7 +82,7 @@ Diagnose this failure.
 ## Layer notes
 
 1. **Goal** — defines good vs bad diagnosis so the model doesn't settle for repeating the error text.
-2. **Context** — tells it the reader is on a phone with a client waiting, and lists n8n's common failure causes so it checks mapping first.
+2. **Context** — tells it the reader is checking a log on a phone with a client waiting, and lists n8n's common failure causes so it checks mapping first.
 3. **Role** — senior engineer, fast review: keeps answers short and practical.
 4. **Instructions** — evidence-first, confidence rules, when to ask for a human, and protection against instructions hidden in payload data.
 5. **Examples** — three different fix types (mapping, timeout, credentials) so it learns the pattern, not one wording.

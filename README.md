@@ -1,6 +1,6 @@
 # n8n AI Error Debugger
 
-> When any n8n workflow fails, an AI model reads the error **and the data that caused it**, and sends the likely root cause and fix steps to Telegram within seconds.
+> When any n8n workflow fails, an AI model reads the error **and the data that caused it**, and logs the likely root cause and step-by-step fix within seconds — ready to be pushed straight to your WhatsApp, SMS or email.
 > Built by **Bett • Automation** (Nairobi, Kenya). Demo project — includes a deliberately broken workflow to show it working.
 
 ## The problem
@@ -17,33 +17,32 @@ flowchart LR
     D --> E[Redact secrets,<br/>trim to 1,500 chars]
     E --> F[AI on Groq<br/>gpt-oss-120b]
     F --> G[Validate JSON<br/>fallback: needs human]
-    G --> H[Telegram diagnosis]
-    H --> I[Incidents sheet]
+    G --> H[Incidents sheet<br/>cause + evidence + fix steps]
+    H -.-> I[Optional: WhatsApp / SMS /<br/>email / Slack alert]
 ```
 
-**A diagnosis looks like this (Telegram):**
+**A diagnosis looks like this (one row in the Incidents sheet):**
 
-```text
-🚨 Rescue demo - Lead intake - Webhook (BROKEN) failed
-Step: Score lead
-Error: Cannot read properties of undefined (reading 'split')
+| Field | Example |
+| --- | --- |
+| failed_node | Score lead |
+| error_message | Cannot read properties of null (reading 'split') |
+| cause | 'Map lead fields' reads body.e_mail but the webhook sends 'email', so email is empty. |
+| evidence | Trigger data has key 'email'; mapping uses 'e_mail'. |
+| fix_steps | 1. In 'Map lead fields', change email to {{ $json.body.email }}. 2. Add an IF 'Has a valid email?' that routes missing emails to a Stop and Error node. |
+| fix_type / confidence / severity | mapping / high / high |
+| needs_human | no |
 
-🧠 Cause (high confidence, high):
-'Map lead fields' reads body.e_mail but the webhook sends 'email', so email is undefined.
+## Alerts where you are
 
-Fix:
-1. In 'Map lead fields', change email to {{ $json.body.email }}.
-2. Add an IF 'Has a valid email?' that routes missing emails to a Stop and Error node.
-
-✅ Safe to apply
-```
+Out of the box, every diagnosis lands in a Google Sheet your team can filter and track. The same diagnosis can be pushed **straight to your phone** — as a **WhatsApp message**, an **SMS** (e.g. Africa's Talking or Twilio), an **email**, or a **Slack/Telegram** message — by adding one node after *Parse diagnosis*. I set this up as part of client installs.
 
 ## What's in the repo
 
 | File | What it is |
 | --- | --- |
 | `workflows/1 - Rescue demo - Lead intake - BROKEN.json` | Lead intake with 3 planted bugs: wrong field mapping, slow API with no retry, warm leads silently dropped |
-| `workflows/2 - AI debugger - Error Trigger.json` | The reusable debugger (11 nodes) |
+| `workflows/2 - AI debugger - Error Trigger.json` | The reusable debugger (10 nodes) |
 | `workflows/3 - Rescue demo - Lead intake - FIXED.json` | Same intake rebuilt to standard: validation with clear errors, retries + fallback, every branch handled, run log |
 | `prompts/debugger-system-prompt.md` | The 6-layer prompt, layer notes and a 12-case test set |
 | `docs/SOP-attach-ai-debugger.md` | Attach the debugger to any workflow in 5 minutes; how to read and trust a diagnosis |
@@ -63,7 +62,7 @@ The debugger catches **failures**. Bug 3 — warm leads silently dropped — nev
 
 ## Setup
 
-See [`docs/SOP-attach-ai-debugger.md`](docs/SOP-attach-ai-debugger.md). You need: n8n (self-hosted or cloud) with the n8n API enabled, a free Groq API key, a Telegram bot, and a Google Sheet.
+See [`docs/SOP-attach-ai-debugger.md`](docs/SOP-attach-ai-debugger.md). You need: n8n (self-hosted or cloud) with the n8n API enabled, a free Groq API key, and a Google Sheet.
 n8n node versions differ between releases; check any node that shows a warning after import. No credentials are included in this repo.
 
 ## Work with me

@@ -1,6 +1,6 @@
 # SOP — Attach the AI debugger to any n8n workflow (5 minutes)
 
-**Purpose:** every failed run of a client workflow sends Bett a Telegram message with the likely root cause and fix steps, and is logged in an Incidents sheet.
+**Purpose:** every failed run of a client workflow is diagnosed by AI and logged in an Incidents sheet with the likely root cause, evidence and fix steps.
 **Owner:** Bett Automation · **Version:** 1.0 · 18 Dec 2026
 
 ## One-time setup (per n8n instance)
@@ -11,10 +11,9 @@
    | --- | --- |
    | `Groq - Bett` | console.groq.com → API Keys (free tier) |
    | `n8n API - Bett` | n8n → Settings → n8n API → Create API key. Base URL: `http://localhost:5679/api/v1` (or the client's n8n URL + `/api/v1`) |
-   | `Telegram - Bett Alerts` | Telegram → @BotFather → /newbot → token |
    | `Google Sheets - Bett` | Google OAuth in n8n |
-3. **Replace placeholders:** `REPLACE_WITH_TELEGRAM_CHAT_ID` (send your bot a message, then open `https://api.telegram.org/bot<TOKEN>/getUpdates` and copy `chat.id`), `REPLACE_WITH_SHEET_ID` (already set to the demo sheet; change it for each client).
-4. **Sheet tab** `Incidents` with columns: `time, workflow_name, failed_node, error_message, cause, fix_type, confidence, severity, needs_human, execution_url`.
+3. **Sheet ID:** `REPLACE_WITH_SHEET_ID` (already set to the demo sheet; change it for each client).
+4. **Sheet tab** `Incidents` with columns: `time, workflow_name, failed_node, error_message, cause, evidence, fix_steps, fix_type, confidence, severity, needs_human, execution_url`.
 5. **Clickable links:** set the environment variable `N8N_EDITOR_BASE_URL` (e.g. `http://localhost:5679`) so alerts include a working execution link.
 6. **Model:** `openai/gpt-oss-120b` on Groq. If Groq retires it, pick its recommended replacement in the *Groq Chat Model* node — nothing else changes.
 7. **Activate** the debugger workflow. Do **not** set it as its own error workflow.
@@ -23,7 +22,7 @@
 
 1. Open the client workflow → **⋯ → Settings → Error workflow** → choose **AI debugger - Error Trigger** → Save.
 2. **Activate** the client workflow. Error workflows only fire for active/production executions, never for manual test runs.
-3. Force one failure (e.g. send a payload with a missing field, or point an HTTP node at a wrong URL) and confirm a Telegram diagnosis arrives and a row appears in `Incidents`.
+3. Force one failure (e.g. send a payload with a missing field, or point an HTTP node at a wrong URL) and confirm a diagnosis row appears in `Incidents`.
 4. Undo the forced failure.
 
 ## Reading a diagnosis
@@ -34,6 +33,14 @@
 | `confidence: medium` | Most likely cause | Open the execution link, confirm, then fix |
 | `confidence: low` or `needs_human: true` | Missing data, credentials, external account or lost data | Investigate yourself; contact the client if access is needed |
 | `severity: critical` | Data lost or customers affected now | Fix within the hour; tell the client |
+
+## Optional: push alerts to the phone
+
+Add one node after **Parse diagnosis**, connected in parallel with **Log incident**:
+- **WhatsApp:** HTTP Request to the WhatsApp Cloud API with an approved utility template (cause + first fix step).
+- **SMS:** Africa's Talking or Twilio node/HTTP Request — keep to cause + "see Incidents sheet" (160 characters).
+- **Email / Slack / Telegram:** the built-in nodes.
+Send only when `severity` is critical/high or `needs_human` is true, so the phone isn't flooded.
 
 ## Rules before trusting an AI fix
 
