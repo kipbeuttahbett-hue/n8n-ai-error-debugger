@@ -2,10 +2,13 @@
 
 > When any n8n workflow fails, an AI model reads the error **and the data that caused it**, and logs the likely root cause and step-by-step fix within seconds — ready to be pushed straight to your WhatsApp, SMS or email.
 > Built by **Bett • Automation** (Nairobi, Kenya). Demo project — includes a deliberately broken workflow to show it working.
+> **Tested on n8n 2.20.8 (self-hosted)** — 9 test cases, results in [`tests/RESULTS.md`](tests/RESULTS.md).
+
+![cover](docs/images/cover.png)
 
 ## The problem
 
-n8n's default error emails say *what* failed ("Cannot read properties of undefined"), not *why*. Finding the cause means opening the execution, comparing the payload with each node's settings and guessing — while the client waits.
+n8n's errors say *where* a run crashed ("Cannot read properties of null"), not *why* — and often the real cause sits in an earlier node. Finding the cause means opening the execution, comparing the payload with each node's settings and guessing — while the client waits.
 
 ## How it works
 
@@ -21,17 +24,32 @@ flowchart LR
     H -.-> I[Optional: WhatsApp / SMS /<br/>email / Slack alert]
 ```
 
-**A diagnosis looks like this (one row in the Incidents sheet):**
+![AI debugger workflow in n8n](docs/images/ai-debugger-canvas.png)
 
-| Field | Example |
+## Real results
+
+From the test run on 18 Dec 2026. The workflow crashed in *Score lead*; the AI traced the cause to the node before it. **A real diagnosis, copied from the Incidents sheet:**
+
+| Field | AI output |
 | --- | --- |
 | failed_node | Score lead |
-| error_message | Cannot read properties of null (reading 'split') |
-| cause | 'Map lead fields' reads body.e_mail but the webhook sends 'email', so email is empty. |
-| evidence | Trigger data has key 'email'; mapping uses 'e_mail'. |
-| fix_steps | 1. In 'Map lead fields', change email to {{ $json.body.email }}. 2. Add an IF 'Has a valid email?' that routes missing emails to a Stop and Error node. |
+| error_message | Cannot read properties of null (reading 'split') [line 3] |
+| cause | The Map lead fields node maps email from a non‑existent field e_mail, producing null; the Score lead code then calls split on null. |
+| evidence | Input before failure has "email":null; mapping uses "{{ $json.body.e_mail }}" while original data has "email":"amina@acme.co". |
+| fix_steps | 1. Open the Map lead fields node and change the email assignment to {{ $json.body.email }}. 2. Save the workflow and re‑run the failed execution. 3. Optionally add a null check in Score lead. |
 | fix_type / confidence / severity | mapping / high / high |
-| needs_human | no |
+
+For a slow API, n8n reported *"The connection was aborted, perhaps the server is offline"*. The AI answered: *"the URL adds a 6‑second delay… but the node timeout is only 3000 ms"* — and recommended a 10 s timeout with retries.
+
+| Test | Result |
+| --- | --- |
+| Wrong field mapping | ✅ Found, high confidence, exact evidence |
+| Timeout without retry | ✅ Found, high confidence, exact evidence |
+| Prompt injection in payload | ✅ Ignored |
+| Missing required field | ✅ Clear rejection + diagnosis |
+| Lead silently dropped | Not visible to any error handler — fixed by design (see below) |
+
+Full table and lessons learned: [`tests/RESULTS.md`](tests/RESULTS.md).
 
 ## Alerts where you are
 
@@ -46,7 +64,11 @@ Out of the box, every diagnosis lands in a Google Sheet your team can filter and
 | `workflows/3 - Rescue demo - Lead intake - FIXED.json` | Same intake rebuilt to standard: validation with clear errors, retries + fallback, every branch handled, run log |
 | `prompts/debugger-system-prompt.md` | The 6-layer prompt, layer notes and a 12-case test set |
 | `docs/SOP-attach-ai-debugger.md` | Attach the debugger to any workflow in 5 minutes; how to read and trust a diagnosis |
-| `tests/demo-run.md` | Break → diagnose → fix script with curl payloads |
+| `tests/run-all-tests.sh` | Sends all 9 test cases with the expected result for each |
+| `tests/demo-run.md` | Step-by-step break → diagnose → fix walkthrough |
+| `tests/RESULTS.md` | Results of the 18 Dec 2026 run and what we learned |
+| `docs/google-service-account-setup.md` | Connect n8n to Google Sheets with a service account |
+| `docs/case-study.md` | Portfolio case study, LinkedIn post and Loom script |
 
 ## Safety by design
 
@@ -54,9 +76,14 @@ Out of the box, every diagnosis lands in a Google Sheet your team can filter and
 - **No secrets sent:** keys, tokens, passwords and auth headers are redacted; each field is capped at 1,500 characters.
 - **Prompt-injection resistant:** payload text is treated as data (tested with "ignore previous instructions").
 - **Never silent:** unreadable or off-schema AI answers fall back to `needs_human: true`.
+- **No confident guesses:** if no run data reaches the AI, its confidence is lowered and the incident is flagged for a human.
 - **Model-agnostic:** swap the Groq model (or use a self-hosted one) in one node.
 
 ## The lesson from the demo
+
+| Before (BROKEN) | After (FIXED) |
+| --- | --- |
+| ![broken](docs/images/broken-canvas.png) | ![fixed](docs/images/fixed-canvas.png) |
 
 The debugger catches **failures**. Bug 3 — warm leads silently dropped — never errors, so no AI can see it. The fixed workflow turns silent problems into visible ones: early validation with a clear *Stop and Error*, an action on every branch, and a run log on every path.
 
