@@ -14,7 +14,7 @@
         -40,
         -300
       ],
-      "id": "3ab2787f-f866-4f89-8a87-b9f1689771cf"
+      "id": "be489cd8-ce26-4c7a-b746-2abb13cb2bbd"
     },
     {
       "parameters": {
@@ -30,33 +30,33 @@
         0,
         0
       ],
-      "id": "ec3e1ddd-4e05-4f79-b05b-9729480fbf44",
-      "webhookId": "c2473056-a107-4303-8a1b-7f2f397e172b"
+      "id": "b3f4815d-4cca-4164-b852-5e15ad8e49f3",
+      "webhookId": "a2a985e6-7134-49e4-8bc7-453d4ada6b39"
     },
     {
       "parameters": {
         "assignments": {
           "assignments": [
             {
-              "id": "1ae969e1-1cd1-4e32-9211-5be535bc7e94",
+              "id": "54568354-f259-4c2d-9f9a-0c8466d4cef8",
               "name": "name",
               "value": "={{ $json.body.name }}",
               "type": "string"
             },
             {
-              "id": "8daf71a5-c159-40ea-9546-54229111d5b2",
+              "id": "dabf9645-fa25-4bb4-a568-9beefcf927fa",
               "name": "email",
               "value": "={{ $json.body.e_mail }}",
               "type": "string"
             },
             {
-              "id": "80594aca-0959-4f38-9ddf-6c9ae6e987cc",
+              "id": "7617f875-a31a-4c00-a7e8-2b557fe5a908",
               "name": "company",
               "value": "={{ $json.body.company }}",
               "type": "string"
             },
             {
-              "id": "37b5614a-0c7a-4dc1-97aa-1754e163ce10",
+              "id": "162deaea-84c4-493e-b3d6-e56baac36a7d",
               "name": "budget",
               "value": "={{ Number($json.body.budget) }}",
               "type": "number"
@@ -72,7 +72,7 @@
         240,
         0
       ],
-      "id": "bd6b1714-bf17-4bda-b643-b838757138b7"
+      "id": "175bf12e-3178-41a0-a4a0-4f56b6c57d2f"
     },
     {
       "parameters": {
@@ -85,7 +85,7 @@
         480,
         0
       ],
-      "id": "7edf2c20-8757-4675-9de6-6a308174e2e2"
+      "id": "e05e52c9-9f0a-4f47-a48d-b2f1117eb8d0"
     },
     {
       "parameters": {
@@ -110,7 +110,7 @@
         720,
         0
       ],
-      "id": "a0ea4bdf-1110-479f-a898-13e03b4b905e"
+      "id": "0d3fd271-856d-4228-8bbb-1a8941c6864f"
     },
     {
       "parameters": {
@@ -122,7 +122,7 @@
           },
           "conditions": [
             {
-              "id": "f3d30f9b-055c-4b0b-ae0e-d4db689c1326",
+              "id": "f93d9686-6bd9-4e97-bbc2-a54f8ad1e417",
               "leftValue": "={{ $('Score lead').item.json.score }}",
               "rightValue": "hot",
               "operator": {
@@ -142,7 +142,7 @@
         960,
         0
       ],
-      "id": "7458a9c7-e261-4aa5-a985-8d3840bb02bc"
+      "id": "190a3da6-6947-4e51-b230-aa15134f515e"
     },
     {
       "parameters": {
@@ -160,7 +160,7 @@
         1200,
         -100
       ],
-      "id": "cbcc0a6d-42b8-4bff-89c7-c6b3dbfb109d"
+      "id": "686b06c5-395c-4f84-bbb0-ae41005a52b2"
     }
   ],
   "connections": {

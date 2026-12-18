@@ -14,7 +14,7 @@
         -40,
         -320
       ],
-      "id": "68cf2cd3-f3e1-40ba-89d2-15b673f8712a"
+      "id": "6f78e96f-b99b-4558-ac2a-2f7671e6b1dd"
     },
     {
       "parameters": {
@@ -29,7 +29,7 @@
         460,
         180
       ],
-      "id": "5464a3a7-3cd1-41be-9821-5053d1c4b7da"
+      "id": "a2926590-f683-405f-b19a-92f5e4dadc92"
     },
     {
       "parameters": {
@@ -45,33 +45,33 @@
         0,
         0
       ],
-      "id": "efb546ba-e0a8-4ced-b656-10aeedd1173e",
-      "webhookId": "0f19602c-ced6-4482-88f5-56d16a2d85f5"
+      "id": "e78124e4-8f9b-4ebc-9302-920e6e4e8342",
+      "webhookId": "b94fcd8d-538d-43b3-9fb2-6253f073809b"
     },
     {
       "parameters": {
         "assignments": {
           "assignments": [
             {
-              "id": "22f6ec3c-c788-4fdc-bdd5-ed31106b03d6",
+              "id": "1a65bd29-9842-4d16-aa45-af7019302b48",
               "name": "name",
               "value": "={{ ($json.body.name || '').trim() }}",
               "type": "string"
             },
             {
-              "id": "ad4c30ac-ab11-44f7-8d35-99e4f61a6aae",
+              "id": "1d1402c1-3a58-4ada-ba65-a25382092dd1",
               "name": "email",
               "value": "={{ ($json.body.email || $json.body.e_mail || '').trim().toLowerCase() }}",
               "type": "string"
             },
             {
-              "id": "fc971f16-b80a-4d7e-a14f-f54f64a8b45f",
+              "id": "3b62c44c-a94b-4540-8746-d88571cf327c",
               "name": "company",
               "value": "={{ ($json.body.company || '').trim() }}",
               "type": "string"
             },
             {
-              "id": "e4b7ef96-fe3a-4803-aa9d-fd2bef42b226",
+              "id": "2d084dd5-6db2-4199-bcb7-c94448d2a54f",
               "name": "budget",
               "value": "={{ Number($json.body.budget) || 0 }}",
               "type": "number"
@@ -87,7 +87,7 @@
         240,
         0
       ],
-      "id": "ce053aa9-f370-44a2-b9e9-e59d3baa8ccf"
+      "id": "4f3a41b4-6420-4527-a01d-2b23f986f9e6"
     },
     {
       "parameters": {
@@ -99,7 +99,7 @@
           },
           "conditions": [
             {
-              "id": "a8af3960-20b9-42cd-9f5e-d9e352d49382",
+              "id": "ca3d0487-5baf-4c68-ae53-306fcb9c68ab",
               "leftValue": "={{ /^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test($json.email) }}",
               "rightValue": "",
               "operator": {
@@ -120,7 +120,7 @@
         480,
         0
       ],
-      "id": "dc0b0289-5fc9-4b0d-a55b-aa999e62e6f2"
+      "id": "1f5ffa98-cb21-488a-b49e-f84020624083"
     },
     {
       "parameters": {
@@ -133,7 +133,7 @@
         720,
         200
       ],
-      "id": "bd660345-3e0d-4db3-86c9-714c52d30b4f"
+      "id": "472bd2a0-1b87-4598-ba66-6a950f25aa50"
     },
     {
       "parameters": {
@@ -146,7 +146,7 @@
         720,
         0
       ],
-      "id": "f6fe4564-03c8-4cdb-97d0-74923c46bf9b"
+      "id": "3f260e2d-964b-4138-acdb-7e670747e8ed"
     },
     {
       "parameters": {
@@ -171,7 +171,7 @@
         960,
         0
       ],
-      "id": "0739871c-5b85-4ac6-9f3d-13b35116db70",
+      "id": "465e9ec5-3ca4-4e72-8289-9c7cf01a2a3c",
       "onError": "continueRegularOutput",
       "retryOnFail": true,
       "maxTries": 3,
@@ -187,7 +187,7 @@
           },
           "conditions": [
             {
-              "id": "c23b95e7-fa37-4f45-bfed-e165778ac159",
+              "id": "2dde3fc2-13c9-4c3f-a2c0-cb52c7ca60b3",
               "leftValue": "={{ $('Score lead').item.json.score }}",
               "rightValue": "hot",
               "operator": {
@@ -207,7 +207,7 @@
         1200,
         0
       ],
-      "id": "0b180d6f-f41d-4e2b-9623-e7e624dbd5de"
+      "id": "71d245f9-9ba2-4e56-bf1d-c06ded774540"
     },
     {
       "parameters": {
@@ -225,7 +225,7 @@
         1440,
         -100
       ],
-      "id": "426c4dad-ee31-4b6b-9f8b-841e109c9a18"
+      "id": "3ba48cda-daf6-47ff-839f-62354de3dde0"
     },
     {
       "parameters": {
@@ -243,7 +243,7 @@
         1440,
         100
       ],
-      "id": "27df26cf-de36-4085-b44f-5a84e70dbcdf"
+      "id": "78753f5b-b7ee-4ad0-80fd-8cf93585ca37"
     },
     {
       "parameters": {
@@ -267,7 +267,57 @@
             "input_id": "={{ $('Score lead').item.json.email }}",
             "outcome": "={{ $('Score lead').item.json.score === 'hot' ? 'sent to CRM' : 'added to nurture' }}",
             "error": "={{ $('Enrich company').item.json.error ? 'enrichment skipped: ' + $('Enrich company').item.json.error.message : '' }}"
-          }
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "input_id",
+              "displayName": "input_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "outcome",
+              "displayName": "outcome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "error",
+              "displayName": "error",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
         },
         "options": {}
       },
@@ -278,7 +328,7 @@
         1680,
         0
       ],
-      "id": "ad7cdf97-3e22-4449-8eeb-cdb75bdcfdda",
+      "id": "a0beee51-03c3-4590-8ef5-dfb340cadd9d",
       "credentials": {
         "googleApi": {
           "name": "Google Service Account - Bett"
