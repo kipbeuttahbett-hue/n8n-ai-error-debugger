@@ -14,7 +14,7 @@
         -40,
         -320
       ],
-      "id": "a5984f60-9b93-4c83-af62-f83e7f19d387"
+      "id": "75fc0838-0e91-41b1-b559-42612748942d"
     },
     {
       "parameters": {
@@ -29,7 +29,7 @@
         940,
         200
       ],
-      "id": "9086c917-2e6d-4a66-a4a0-febd20cfe0c2"
+      "id": "d983343f-e8d0-4573-ba56-20cfa48b9213"
     },
     {
       "parameters": {},
@@ -40,56 +40,56 @@
         0,
         0
       ],
-      "id": "2fe67711-75d4-4d50-b8f3-e4df14f741a4"
+      "id": "9d035572-71a9-4c9a-8ea7-b056ff5a7ce8"
     },
     {
       "parameters": {
         "assignments": {
           "assignments": [
             {
-              "id": "03cc08ea-9d54-492f-b695-271367cdf66c",
+              "id": "6a17916e-d824-4ba7-9e17-ee13c82a3908",
               "name": "workflow_name",
               "value": "={{ $json.workflow.name }}",
               "type": "string"
             },
             {
-              "id": "cdead71e-a519-4371-ac4d-a34faccfd548",
+              "id": "e3f24cda-a731-44c6-9352-bcfe46c792a0",
               "name": "workflow_id",
               "value": "={{ $json.workflow.id }}",
               "type": "string"
             },
             {
-              "id": "5b7ff3af-2279-4671-bd58-9cbed1a20fd9",
+              "id": "ab18bfd6-3384-4850-a8d0-9b38ecd3debe",
               "name": "execution_id",
               "value": "={{ $json.execution.id }}",
               "type": "string"
             },
             {
-              "id": "4d613393-50e2-40cf-b84e-f72183c0bfc1",
+              "id": "0c7a967a-7cc7-484a-9982-72013fe19850",
               "name": "execution_url",
               "value": "={{ $json.execution.url || 'no URL (set N8N_EDITOR_BASE_URL)' }}",
               "type": "string"
             },
             {
-              "id": "1fea6ad1-340f-4ec2-ac8e-3d815a1b4f0d",
+              "id": "43d854a0-816d-4c3d-987d-83e90283314a",
               "name": "failed_node",
               "value": "={{ $json.execution.lastNodeExecuted }}",
               "type": "string"
             },
             {
-              "id": "00958728-7493-4b05-b79f-2cbc05c8453c",
+              "id": "e281ce58-3e05-4698-97d8-478502beb985",
               "name": "error_message",
               "value": "={{ $json.execution.error?.message || 'no error message' }}",
               "type": "string"
             },
             {
-              "id": "25bf62c1-3090-4b9c-8fa3-26b3679b1829",
+              "id": "b1d8cd05-9755-4a7f-b48b-e369699c3296",
               "name": "stack_excerpt",
               "value": "={{ ($json.execution.error?.stack || '').split('\\n').slice(0, 4).join(' | ') }}",
               "type": "string"
             },
             {
-              "id": "f453bd5a-1db1-4ab3-9580-7d62c86cc6bf",
+              "id": "ed58cbdc-8f53-4ab4-8c94-a21891838dae",
               "name": "time",
               "value": "={{ $now.setZone('Africa/Nairobi').toFormat('yyyy-LL-dd HH:mm') }}",
               "type": "string"
@@ -105,7 +105,7 @@
         240,
         0
       ],
-      "id": "604168dd-3ded-473d-b973-aa2a4647c3f1"
+      "id": "4755d543-25d3-4428-9718-12068b8d064f"
     },
     {
       "parameters": {
@@ -123,7 +123,7 @@
         480,
         0
       ],
-      "id": "e60f4230-0ad5-4b5f-a66d-01a96cc3dd1f",
+      "id": "4572ef3b-b2ea-4981-aba1-415749c3c983",
       "credentials": {
         "n8nApi": {
           "name": "n8n API - Bett"
@@ -136,7 +136,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Finds the failed node's settings and the data that reached it; redacts secrets and trims size.\nconst ctx = $('Collect error context').first().json;\nconst ex = $input.first().json || {};\nconst runData = ex.data?.resultData?.runData || {};\nconst wfNodes = ex.workflowData?.nodes || [];\nconst conns = ex.workflowData?.connections || {};\nconst failed = wfNodes.find(n => n.name === ctx.failed_node) || {};\nlet previous = '';\nfor (const [from, c] of Object.entries(conns))\n  for (const out of (c.main || [])) for (const t of (out || [])) if (t.node === ctx.failed_node) previous = from;\nconst lastRun = (runData[previous] || []).slice(-1)[0];\nconst prevItem = lastRun?.data?.main?.flat().find(Boolean)?.json;\nconst trigName = wfNodes.find(n => /webhook|trigger/i.test(n.type))?.name;\nconst trigItem = (runData[trigName] || [])[0]?.data?.main?.flat().find(Boolean)?.json;\nconst redact = o => JSON.stringify(o ?? {}, (k, v) => /key|token|secret|password|authorization|credential/i.test(k) ? '[redacted]' : v);\nconst cut = (s, n) => (s || '').length > n ? s.slice(0, n) + ' ...[truncated]' : (s || '');\nreturn [{ json: { ...ctx,\n  failed_node_type: (failed.type || 'unknown').replace('n8n-nodes-base.', ''),\n  previous_node: previous || 'unknown',\n  node_parameters: cut(redact(failed.parameters), 1500),\n  input_data: ex.error ? 'not available (n8n API call failed)' : cut(redact(prevItem), 1500),\n  trigger_data: ex.error ? 'not available' : cut(redact(trigItem?.body ?? trigItem), 1500) } }];"
+        "jsCode": "// Finds the failed node's settings and the data that reached it; redacts secrets and trims size.\nconst ctx = $('Collect error context').first().json;\nconst ex = $input.first().json || {};\nconst runData = ex.data?.resultData?.runData || {};\nconst wfNodes = ex.workflowData?.nodes || [];\nconst conns = ex.workflowData?.connections || {};\nconst failed = wfNodes.find(n => n.name === ctx.failed_node) || {};\nlet previous = '';\nfor (const [from, c] of Object.entries(conns))\n  for (const out of (c.main || [])) for (const t of (out || [])) if (t.node === ctx.failed_node) previous = from;\nconst lastRun = (runData[previous] || []).slice(-1)[0];\nconst prevItem = lastRun?.data?.main?.flat().find(Boolean)?.json;\nconst trigName = wfNodes.find(n => /webhook|trigger/i.test(n.type))?.name;\nconst trigItem = (runData[trigName] || [])[0]?.data?.main?.flat().find(Boolean)?.json;\nconst redact = o => JSON.stringify(o ?? {}, (k, v) => /key|token|secret|password|authorization|credential/i.test(k) ? '[redacted]' : v);\nconst cut = (s, n) => (s || '').length > n ? s.slice(0, n) + ' ...[truncated]' : (s || '');\nreturn [{ json: { ...ctx,\n  failed_node_type: (failed.type || 'unknown').replace('n8n-nodes-base.', ''),\n  previous_node: previous || 'unknown',\n  node_parameters: cut(redact(failed.parameters), 1500),\n  input_data: ex.error ? 'not available (n8n API call failed)' : cut(redact(prevItem), 1500),\n  trigger_data: ex.error ? 'not available' : cut(redact(trigItem?.body ?? trigItem), 1500),\n  data_available: Boolean(prevItem || trigItem) } }];"
       },
       "name": "Build diagnosis input",
       "type": "n8n-nodes-base.code",
@@ -145,7 +145,7 @@
         720,
         0
       ],
-      "id": "8ce088c2-1fc3-459f-893e-cbaa6b670f24"
+      "id": "98c2db4a-0c98-452c-a753-b70bb823d065"
     },
     {
       "parameters": {
@@ -168,7 +168,7 @@
         960,
         0
       ],
-      "id": "a8b313df-0778-4e3a-9c2a-7989e1205c60",
+      "id": "033ab330-c392-4f23-9a11-4f951293b683",
       "retryOnFail": true,
       "maxTries": 3,
       "waitBetweenTries": 2000
@@ -188,7 +188,7 @@
         960,
         200
       ],
-      "id": "9b3573b0-7583-4de0-bd67-85e4dfaa43ed",
+      "id": "ddeb5501-18c9-4272-a809-0964ee447f52",
       "credentials": {
         "groqApi": {
           "name": "Groq - Bett"
@@ -197,7 +197,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Reads the AI's JSON safely; anything unreadable or off-schema becomes a 'needs human' diagnosis.\nconst raw = String($json.text ?? $json.response ?? '');\nconst tryParse = s => { try { return JSON.parse(s); } catch { return null; } };\nlet d = tryParse(raw) || tryParse((raw.match(/\\{[\\s\\S]*\\}/) || [''])[0]);\nconst allowed = {\n  fix_type: ['mapping','data_validation','timeout_or_rate_limit','auth_credentials','api_change','expression','logic','config','unknown'],\n  confidence: ['high','medium','low'], severity: ['critical','high','medium','low'] };\nconst valid = d && typeof d.cause === 'string' && Array.isArray(d.fix_steps) && d.fix_steps.length\n  && Object.entries(allowed).every(([k, v]) => v.includes(d[k])) && typeof d.needs_human === 'boolean';\nif (!valid) d = { cause: 'The AI answer could not be read. Check the execution manually.', evidence: raw ? raw.slice(0, 200) : 'AI returned an empty answer (likely token limit or model error).',\n  fix_steps: ['Open the execution link and inspect the failed node.'], fix_type: 'unknown', confidence: 'low', severity: 'medium', needs_human: true };\nconst ctx = $('Build diagnosis input').first().json;\nreturn [{ json: { ...ctx, ...d, ai_valid: Boolean(valid),\n  fix_steps_text: d.fix_steps.map((s, i) => `${i + 1}. ${s}`).join('\\n') } }];"
+        "jsCode": "// Reads the AI's JSON safely; anything unreadable or off-schema becomes a 'needs human' diagnosis.\nconst raw = String($json.text ?? $json.response ?? '');\nconst tryParse = s => { try { return JSON.parse(s); } catch { return null; } };\nlet d = tryParse(raw) || tryParse((raw.match(/\\{[\\s\\S]*\\}/) || [''])[0]);\nconst allowed = {\n  fix_type: ['mapping','data_validation','timeout_or_rate_limit','auth_credentials','api_change','expression','logic','config','unknown'],\n  confidence: ['high','medium','low'], severity: ['critical','high','medium','low'] };\nconst valid = d && typeof d.cause === 'string' && Array.isArray(d.fix_steps) && d.fix_steps.length\n  && Object.entries(allowed).every(([k, v]) => v.includes(d[k])) && typeof d.needs_human === 'boolean';\nif (!valid) d = { cause: 'The AI answer could not be read. Check the execution manually.', evidence: raw ? raw.slice(0, 200) : 'AI returned an empty answer (likely token limit or model error).',\n  fix_steps: ['Open the execution link and inspect the failed node.'], fix_type: 'unknown', confidence: 'low', severity: 'medium', needs_human: true };\nconst ctx = $('Build diagnosis input').first().json;\n// Safety: without real input data the AI is guessing, whatever it says.\nif (!ctx.data_available && d.confidence === 'high') { d.confidence = 'low'; d.needs_human = true;\n  d.evidence = '[No run data received - diagnosis is a guess] ' + (d.evidence || ''); }\nreturn [{ json: { ...ctx, ...d, ai_valid: Boolean(valid),\n  fix_steps_text: d.fix_steps.map((s, i) => `${i + 1}. ${s}`).join('\\n') } }];"
       },
       "name": "Parse diagnosis",
       "type": "n8n-nodes-base.code",
@@ -206,7 +206,7 @@
         1200,
         0
       ],
-      "id": "138357c3-a004-4028-9ac6-0ea559bab6bd"
+      "id": "32ff9278-603f-4408-b3cb-516ff4ef570a"
     },
     {
       "parameters": {
@@ -248,7 +248,7 @@
         1440,
         0
       ],
-      "id": "d9f5e311-05c7-4123-b1db-14372fd25f6b",
+      "id": "4e2bae24-df60-4a3a-9ce7-ed2ff8038226",
       "credentials": {
         "googleApi": {
           "name": "Google Service Account - Bett"
