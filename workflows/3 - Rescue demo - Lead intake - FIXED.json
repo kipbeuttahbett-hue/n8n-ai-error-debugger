@@ -1,0 +1,397 @@
+{
+  "name": "Rescue demo - Lead intake - Webhook (FIXED)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Rescue demo - Lead intake (FIXED)\n**Purpose:** website lead -> validate -> score -> enrich -> hot leads to CRM, warm leads to nurture list -> run log.\n**Trigger:** POST /webhook/rescue-demo-lead-fixed\n**Error workflow:** AI debugger - Error Trigger\n**Owner:** Bett Automation • 18 Dec 2026",
+        "width": 520,
+        "height": 220
+      },
+      "name": "About this workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -320
+      ],
+      "id": "7058a240-ef0d-4215-b1eb-ff379050940f"
+    },
+    {
+      "parameters": {
+        "content": "### Fixes applied\n1. Mapping reads `email` (falls back to `e_mail`), trimmed + lowercase.\n2. Missing/invalid email now **raises a clear error** (Stop and Error) instead of crashing later, so the AI debugger sees it.\n3. Enrichment: 10 s timeout, 3 retries, and on failure the lead continues without enrichment.\n4. Warm leads go to the nurture list; every path writes the run log.",
+        "width": 560,
+        "height": 230
+      },
+      "name": "Note: what was fixed",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        460,
+        180
+      ],
+      "id": "35a147b8-657b-4caa-969f-c59cdd44c0f3"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "rescue-demo-lead-fixed",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "name": "Receive new lead",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "5166d87c-6d77-4c27-9521-34010170d4f1",
+      "webhookId": "0f6ee91f-1666-4aa2-8093-2862b17adf7b"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0389f8a9-fbdb-4d38-9326-656314d4e0b4",
+              "name": "name",
+              "value": "={{ ($json.body.name || '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "52d4e243-cfe0-426c-9396-2912f1437710",
+              "name": "email",
+              "value": "={{ ($json.body.email || $json.body.e_mail || '').trim().toLowerCase() }}",
+              "type": "string"
+            },
+            {
+              "id": "ecb2d142-c4e7-4c7d-977d-ecfafbd69f3c",
+              "name": "company",
+              "value": "={{ ($json.body.company || '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "276de1b4-8764-4b5f-871f-edd9d9e11e06",
+              "name": "budget",
+              "value": "={{ Number($json.body.budget) || 0 }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Map lead fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        0
+      ],
+      "id": "301ea992-c0d6-46bf-b14f-15d8b092d93a"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "92b7f7c1-b187-4ab5-a801-7c9136ff950c",
+              "leftValue": "={{ /^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test($json.email) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Has a valid email?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "id": "712646ea-d7c1-46c5-90f2-aa0ee1378fb6"
+    },
+    {
+      "parameters": {
+        "errorMessage": "=Lead rejected: missing or invalid email (got '{{ $json.email }}'). Payload keys received: {{ Object.keys($('Receive new lead').item.json.body || {}).join(', ') }}"
+      },
+      "name": "Reject lead with clear error",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [
+        720,
+        200
+      ],
+      "id": "aac27b2e-7c15-4c55-8bc6-7f074bdf503e"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Scores each lead: budget >= 1000 and a company (non-free) email = hot\nconst freeMail = ['gmail.com', 'yahoo.com', 'outlook.com', 'hotmail.com'];\nreturn $input.all().map(({ json: l }) => {\n  const domain = l.email.split('@')[1].toLowerCase();\n  const score = l.budget >= 1000 && !freeMail.includes(domain) ? 'hot' : 'warm';\n  return { json: { ...l, domain, score } };\n});"
+      },
+      "name": "Score lead",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        0
+      ],
+      "id": "89cef570-6e84-403e-9bb5-83a3f7e9b52c"
+    },
+    {
+      "parameters": {
+        "url": "=https://httpbin.org/delay/{{ $json.company === 'SlowCorp' ? 6 : 0 }}",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "domain",
+              "value": "={{ $json.domain }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "name": "Enrich company",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        0
+      ],
+      "id": "804f8841-900b-44de-8e39-e3130f1f574f",
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "bd939084-ddec-4024-a270-3220571bec48",
+              "leftValue": "={{ $('Score lead').item.json.score }}",
+              "rightValue": "hot",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Is it a hot lead?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        0
+      ],
+      "id": "25068ec0-37d9-4835-ae6c-505e43c524a2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://httpbin.org/post",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Score lead').item.json) }}",
+        "options": {}
+      },
+      "name": "Send to CRM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1440,
+        -100
+      ],
+      "id": "b38e2d6c-3675-4a1e-ad31-51a37e88e5af"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://httpbin.org/anything/nurture",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Score lead').item.json) }}",
+        "options": {}
+      },
+      "name": "Add to nurture list",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1440,
+        100
+      ],
+      "id": "28275e36-5832-4b60-b5a2-37d2220e9899"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "1j1B4m4901d7uI-twbIUoNRk6RMDnJjwpW821gqqDX_c"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Run log"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "timestamp": "={{ $now.toISO() }}",
+            "workflow": "Rescue demo - Lead intake",
+            "input_id": "={{ $('Score lead').item.json.email }}",
+            "outcome": "={{ $('Score lead').item.json.score === 'hot' ? 'sent to CRM' : 'added to nurture' }}",
+            "error": "={{ $('Enrich company').item.json.error ? 'enrichment skipped: ' + $('Enrich company').item.json.error.message : '' }}"
+          }
+        },
+        "options": {}
+      },
+      "name": "Write run log",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1680,
+        0
+      ],
+      "id": "020d1b23-de07-480e-8d4e-727e5a464703",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "Google Sheets - Bett"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Receive new lead": {
+      "main": [
+        [
+          {
+            "node": "Map lead fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map lead fields": {
+      "main": [
+        [
+          {
+            "node": "Has a valid email?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score lead": {
+      "main": [
+        [
+          {
+            "node": "Enrich company",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enrich company": {
+      "main": [
+        [
+          {
+            "node": "Is it a hot lead?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send to CRM": {
+      "main": [
+        [
+          {
+            "node": "Write run log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add to nurture list": {
+      "main": [
+        [
+          {
+            "node": "Write run log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has a valid email?": {
+      "main": [
+        [
+          {
+            "node": "Score lead",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reject lead with clear error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is it a hot lead?": {
+      "main": [
+        [
+          {
+            "node": "Send to CRM",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Add to nurture list",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Africa/Nairobi"
+  },
+  "pinData": {}
+}

@@ -1,0 +1,229 @@
+{
+  "name": "Rescue demo - Lead intake - Webhook (BROKEN)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Rescue demo - Lead intake (BROKEN)\n**Do not fix by hand yet.** This version has 3 planted bugs for the AI-debugger demo:\n1. Wrong field mapping\n2. Enrichment call with a short timeout and no retry\n3. Warm leads silently dropped (no branch)\n**Trigger:** POST /webhook/rescue-demo-lead\n**Owner:** Bett Automation • 18 Dec 2026",
+        "width": 520,
+        "height": 240
+      },
+      "name": "About this workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -300
+      ],
+      "id": "f00f72e9-07f5-4fc0-a718-feb36f7aad4c"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "rescue-demo-lead",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "name": "Receive new lead",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "d8c4e635-47c7-4359-a7a3-bbdec6767c39",
+      "webhookId": "8eb462ba-915e-45c8-b875-525242edba26"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "da8d21c4-d45e-4061-8e2f-6bf8e65139e1",
+              "name": "name",
+              "value": "={{ $json.body.name }}",
+              "type": "string"
+            },
+            {
+              "id": "c3af9027-9ad3-4bed-b1ca-0ec3b7050c42",
+              "name": "email",
+              "value": "={{ $json.body.e_mail }}",
+              "type": "string"
+            },
+            {
+              "id": "b37f7afd-f0f5-4953-be16-2968db3c9242",
+              "name": "company",
+              "value": "={{ $json.body.company }}",
+              "type": "string"
+            },
+            {
+              "id": "67107fae-2a44-4b09-a606-092daf22d4e5",
+              "name": "budget",
+              "value": "={{ Number($json.body.budget) }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Map lead fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        0
+      ],
+      "id": "a6991953-7620-4eb5-9111-12ef1e09192d"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Scores each lead: budget >= 1000 and a company (non-free) email = hot\nconst freeMail = ['gmail.com', 'yahoo.com', 'outlook.com', 'hotmail.com'];\nreturn $input.all().map(({ json: l }) => {\n  const domain = l.email.split('@')[1].toLowerCase();\n  const score = l.budget >= 1000 && !freeMail.includes(domain) ? 'hot' : 'warm';\n  return { json: { ...l, domain, score } };\n});"
+      },
+      "name": "Score lead",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "id": "95b74376-24a9-4e84-9f3f-e69571d8c7e9"
+    },
+    {
+      "parameters": {
+        "url": "=https://httpbin.org/delay/{{ $json.company === 'SlowCorp' ? 6 : 0 }}",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "domain",
+              "value": "={{ $json.domain }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 3000
+        }
+      },
+      "name": "Enrich company",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        0
+      ],
+      "id": "227d26c2-9967-41ab-b61c-ecc295968120"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c76ed1a9-a8f4-4a00-a1f9-8bd2501b4f25",
+              "leftValue": "={{ $('Score lead').item.json.score }}",
+              "rightValue": "hot",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Is it a hot lead?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        960,
+        0
+      ],
+      "id": "1e6693e4-5cec-4e36-8bab-f3fcb8eb011b"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://httpbin.org/post",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Score lead').item.json) }}",
+        "options": {}
+      },
+      "name": "Send to CRM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        -100
+      ],
+      "id": "f05c7f1d-7d49-4ab3-90d1-f1b9ab120ce9"
+    }
+  ],
+  "connections": {
+    "Receive new lead": {
+      "main": [
+        [
+          {
+            "node": "Map lead fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map lead fields": {
+      "main": [
+        [
+          {
+            "node": "Score lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score lead": {
+      "main": [
+        [
+          {
+            "node": "Enrich company",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enrich company": {
+      "main": [
+        [
+          {
+            "node": "Is it a hot lead?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is it a hot lead?": {
+      "main": [
+        [
+          {
+            "node": "Send to CRM",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Africa/Nairobi"
+  },
+  "pinData": {}
+}
