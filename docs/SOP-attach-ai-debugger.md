@@ -16,7 +16,8 @@
 4. **Sheet tab** `Incidents` with columns: `time, workflow_name, failed_node, error_message, cause, evidence, fix_steps, fix_type, confidence, severity, needs_human, execution_url`.
 5. **Clickable links:** set the environment variable `N8N_EDITOR_BASE_URL` (e.g. `http://localhost:5679`) so alerts include a working execution link.
 6. **Model:** `openai/gpt-oss-120b` on Groq. If Groq retires it, pick its recommended replacement in the *Groq Chat Model* node — nothing else changes.
-7. **Activate** the debugger workflow. Do **not** set it as its own error workflow.
+7. **Publish** the debugger workflow (n8n 2.x: an error workflow can only be selected once it is published). Do **not** set it as its own error workflow.
+8. **Token limit:** keep *Groq Chat Model → Maximum Number of Tokens* at 4000 or more. Reasoning models think before answering; a low limit returns an empty answer on real (larger) incidents.
 
 ## Attach to a workflow (each time, ~1 minute)
 

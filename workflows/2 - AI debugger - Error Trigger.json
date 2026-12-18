@@ -14,7 +14,7 @@
         -40,
         -320
       ],
-      "id": "c988a6ef-4ea7-4e40-b4ed-d5d02b08646e"
+      "id": "a5984f60-9b93-4c83-af62-f83e7f19d387"
     },
     {
       "parameters": {
@@ -29,7 +29,7 @@
         940,
         200
       ],
-      "id": "9c837618-548e-476b-bbfb-7fafe7aa4de2"
+      "id": "9086c917-2e6d-4a66-a4a0-febd20cfe0c2"
     },
     {
       "parameters": {},
@@ -40,56 +40,56 @@
         0,
         0
       ],
-      "id": "87cd60a0-f2b3-4c5e-b4bc-df341ed7f3df"
+      "id": "2fe67711-75d4-4d50-b8f3-e4df14f741a4"
     },
     {
       "parameters": {
         "assignments": {
           "assignments": [
             {
-              "id": "cb80156c-eaf2-4b97-b4b1-ed7013a71c24",
+              "id": "03cc08ea-9d54-492f-b695-271367cdf66c",
               "name": "workflow_name",
               "value": "={{ $json.workflow.name }}",
               "type": "string"
             },
             {
-              "id": "2c454e20-79f7-4688-a029-b6dac86b2d29",
+              "id": "cdead71e-a519-4371-ac4d-a34faccfd548",
               "name": "workflow_id",
               "value": "={{ $json.workflow.id }}",
               "type": "string"
             },
             {
-              "id": "e7978aec-770e-4419-8038-992ace00779e",
+              "id": "5b7ff3af-2279-4671-bd58-9cbed1a20fd9",
               "name": "execution_id",
               "value": "={{ $json.execution.id }}",
               "type": "string"
             },
             {
-              "id": "aeb25ba0-e6db-4955-a15f-6d158c02f951",
+              "id": "4d613393-50e2-40cf-b84e-f72183c0bfc1",
               "name": "execution_url",
               "value": "={{ $json.execution.url || 'no URL (set N8N_EDITOR_BASE_URL)' }}",
               "type": "string"
             },
             {
-              "id": "dccc0fc4-a552-4456-aa64-dd80d000e715",
+              "id": "1fea6ad1-340f-4ec2-ac8e-3d815a1b4f0d",
               "name": "failed_node",
               "value": "={{ $json.execution.lastNodeExecuted }}",
               "type": "string"
             },
             {
-              "id": "a55d23cb-3697-425d-88c2-eb80b3f95615",
+              "id": "00958728-7493-4b05-b79f-2cbc05c8453c",
               "name": "error_message",
               "value": "={{ $json.execution.error?.message || 'no error message' }}",
               "type": "string"
             },
             {
-              "id": "829458a0-1d48-45f6-8dbe-75fd05f390e0",
+              "id": "25bf62c1-3090-4b9c-8fa3-26b3679b1829",
               "name": "stack_excerpt",
               "value": "={{ ($json.execution.error?.stack || '').split('\\n').slice(0, 4).join(' | ') }}",
               "type": "string"
             },
             {
-              "id": "1a37e10b-d5f0-45c2-8e6d-f4d115627ffd",
+              "id": "f453bd5a-1db1-4ab3-9580-7d62c86cc6bf",
               "name": "time",
               "value": "={{ $now.setZone('Africa/Nairobi').toFormat('yyyy-LL-dd HH:mm') }}",
               "type": "string"
@@ -105,7 +105,7 @@
         240,
         0
       ],
-      "id": "01722bf1-2d28-4299-a9eb-d78e11b77654"
+      "id": "604168dd-3ded-473d-b973-aa2a4647c3f1"
     },
     {
       "parameters": {
@@ -123,7 +123,7 @@
         480,
         0
       ],
-      "id": "7d61d121-84d6-4660-aca1-b5cc4a34f512",
+      "id": "e60f4230-0ad5-4b5f-a66d-01a96cc3dd1f",
       "credentials": {
         "n8nApi": {
           "name": "n8n API - Bett"
@@ -145,7 +145,7 @@
         720,
         0
       ],
-      "id": "8855c517-d852-4be3-93ff-3c20b3c7287b"
+      "id": "8ce088c2-1fc3-459f-893e-cbaa6b670f24"
     },
     {
       "parameters": {
@@ -168,7 +168,7 @@
         960,
         0
       ],
-      "id": "5aec5c50-2742-4b77-a496-7a679e997f77",
+      "id": "a8b313df-0778-4e3a-9c2a-7989e1205c60",
       "retryOnFail": true,
       "maxTries": 3,
       "waitBetweenTries": 2000
@@ -178,7 +178,7 @@
         "model": "openai/gpt-oss-120b",
         "options": {
           "temperature": 0.1,
-          "maxTokensToSample": 700
+          "maxTokensToSample": 4000
         }
       },
       "name": "Groq Chat Model",
@@ -188,7 +188,7 @@
         960,
         200
       ],
-      "id": "a9d564c5-3383-404c-9e5b-bf16ef94dd04",
+      "id": "9b3573b0-7583-4de0-bd67-85e4dfaa43ed",
       "credentials": {
         "groqApi": {
           "name": "Groq - Bett"
@@ -197,7 +197,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Reads the AI's JSON safely; anything unreadable or off-schema becomes a 'needs human' diagnosis.\nconst raw = String($json.text ?? $json.response ?? '');\nconst tryParse = s => { try { return JSON.parse(s); } catch { return null; } };\nlet d = tryParse(raw) || tryParse((raw.match(/\\{[\\s\\S]*\\}/) || [''])[0]);\nconst allowed = {\n  fix_type: ['mapping','data_validation','timeout_or_rate_limit','auth_credentials','api_change','expression','logic','config','unknown'],\n  confidence: ['high','medium','low'], severity: ['critical','high','medium','low'] };\nconst valid = d && typeof d.cause === 'string' && Array.isArray(d.fix_steps) && d.fix_steps.length\n  && Object.entries(allowed).every(([k, v]) => v.includes(d[k])) && typeof d.needs_human === 'boolean';\nif (!valid) d = { cause: 'The AI answer could not be read. Check the execution manually.', evidence: raw.slice(0, 200),\n  fix_steps: ['Open the execution link and inspect the failed node.'], fix_type: 'unknown', confidence: 'low', severity: 'medium', needs_human: true };\nconst ctx = $('Build diagnosis input').first().json;\nreturn [{ json: { ...ctx, ...d, ai_valid: Boolean(valid),\n  fix_steps_text: d.fix_steps.map((s, i) => `${i + 1}. ${s}`).join('\\n') } }];"
+        "jsCode": "// Reads the AI's JSON safely; anything unreadable or off-schema becomes a 'needs human' diagnosis.\nconst raw = String($json.text ?? $json.response ?? '');\nconst tryParse = s => { try { return JSON.parse(s); } catch { return null; } };\nlet d = tryParse(raw) || tryParse((raw.match(/\\{[\\s\\S]*\\}/) || [''])[0]);\nconst allowed = {\n  fix_type: ['mapping','data_validation','timeout_or_rate_limit','auth_credentials','api_change','expression','logic','config','unknown'],\n  confidence: ['high','medium','low'], severity: ['critical','high','medium','low'] };\nconst valid = d && typeof d.cause === 'string' && Array.isArray(d.fix_steps) && d.fix_steps.length\n  && Object.entries(allowed).every(([k, v]) => v.includes(d[k])) && typeof d.needs_human === 'boolean';\nif (!valid) d = { cause: 'The AI answer could not be read. Check the execution manually.', evidence: raw ? raw.slice(0, 200) : 'AI returned an empty answer (likely token limit or model error).',\n  fix_steps: ['Open the execution link and inspect the failed node.'], fix_type: 'unknown', confidence: 'low', severity: 'medium', needs_human: true };\nconst ctx = $('Build diagnosis input').first().json;\nreturn [{ json: { ...ctx, ...d, ai_valid: Boolean(valid),\n  fix_steps_text: d.fix_steps.map((s, i) => `${i + 1}. ${s}`).join('\\n') } }];"
       },
       "name": "Parse diagnosis",
       "type": "n8n-nodes-base.code",
@@ -206,7 +206,7 @@
         1200,
         0
       ],
-      "id": "bdf07841-24cc-4f4b-9174-517c4d2a2a38"
+      "id": "138357c3-a004-4028-9ac6-0ea559bab6bd"
     },
     {
       "parameters": {
@@ -248,7 +248,7 @@
         1440,
         0
       ],
-      "id": "1e6e4b80-64cc-4d6a-8324-bca77ee32f80",
+      "id": "d9f5e311-05c7-4123-b1db-14372fd25f6b",
       "credentials": {
         "googleApi": {
           "name": "Google Service Account - Bett"
